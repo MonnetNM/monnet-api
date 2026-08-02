@@ -1,1 +1,1 @@
-rootProject.name = "monnet"
+rootProject.name = "monnet-api"
