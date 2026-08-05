@@ -32,34 +32,26 @@ dependencies {
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
     runtimeOnly("org.postgresql:postgresql")
-    testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
-    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-    testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
-    testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    // Kotlin/coroutines support
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     implementation("io.github.oshai:kotlin-logging-jvm:5.1.4")
 
     // MCP server: exposes tools to a Koog agent over SSE (GET /sse, POST /mcp/message).
-    // NOTE: spring-ai-starter-model-ollama was removed here — spring-ai-bom 1.0.0 targets Spring
-    // Boot 3.x and fails to start on Boot 4.1.0 (OllamaChatAutoConfiguration references
-    // RestClientAutoConfiguration, which Boot 4 relocated). Re-add local-LLM support once on
-    // spring-ai-bom 2.0.x, which is the Boot 4.0/4.1-compatible line.
     implementation(platform("org.springframework.ai:spring-ai-bom:1.0.0"))
     implementation("org.springframework.ai:spring-ai-starter-mcp-server-webmvc")
 
-    // Network monitoring
-    implementation("org.pcap4j:pcap4j-core:1.8.2")
-    implementation("org.pcap4j:pcap4j-packetfactory-static:1.8.2")
-    implementation("com.github.oshi:oshi-core:6.6.5")
+    // Security: JWT auth guarding the MCP endpoints. The Koog agent calls
+    // POST /api/v1/auth/token once to get a Bearer token, then presents it on
+    // every /sse and /mcp/message call. The wiretapper's ingest endpoint is
+    // unaffected — it keeps its own X-API-Key check.
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("io.jsonwebtoken:jjwt-api:0.13.0")
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
 
     // Testing
-    testImplementation("io.mockk:mockk:1.13.13")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")

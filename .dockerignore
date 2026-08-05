@@ -1,0 +1,14 @@
+.git
+.gradle
+.idea
+.vscode
+build
+out
+bin
+*.iml
+.DS_Store
+**/.DS_Store
+.env
+.env.*
+!.env.example
+HELP.md
