@@ -1,3 +1,25 @@
 spring:
   application:
-    name: monnet_api
+    name: monnet-api
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    mcp:
+      server:
+        name: monnet-mcp-server
+        version: 0.0.1
+        type: SYNC
+        instructions: >-
+          Tools for inspecting network traffic captured by the monnet wiretapper
+          and stored in Postgres.
+
+# Shared secret the Go wiretapper must send as the X-API-Key header when
+# posting to /api/v1/traffic/ingest. Leave unset only for local development.
+monnet:
+  ingest:
+    api-key: ${MONNET_INGEST_API_KEY:}
