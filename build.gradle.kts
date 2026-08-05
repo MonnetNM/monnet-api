@@ -8,7 +8,7 @@ plugins {
 
 group = "com.dev.adrian.velasquez"
 version = "0.0.1-SNAPSHOT"
-description = "monnet_api"
+description = "monnet-api"
 
 java {
     toolchain {
@@ -45,9 +45,13 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     implementation("io.github.oshai:kotlin-logging-jvm:5.1.4")
 
-    // LLM agents (local Ollama)
+    // MCP server: exposes tools to a Koog agent over SSE (GET /sse, POST /mcp/message).
+    // NOTE: spring-ai-starter-model-ollama was removed here — spring-ai-bom 1.0.0 targets Spring
+    // Boot 3.x and fails to start on Boot 4.1.0 (OllamaChatAutoConfiguration references
+    // RestClientAutoConfiguration, which Boot 4 relocated). Re-add local-LLM support once on
+    // spring-ai-bom 2.0.x, which is the Boot 4.0/4.1-compatible line.
     implementation(platform("org.springframework.ai:spring-ai-bom:1.0.0"))
-    implementation("org.springframework.ai:spring-ai-starter-model-ollama")
+    implementation("org.springframework.ai:spring-ai-starter-mcp-server-webmvc")
 
     // Network monitoring
     implementation("org.pcap4j:pcap4j-core:1.8.2")
@@ -56,6 +60,7 @@ dependencies {
 
     // Testing
     testImplementation("io.mockk:mockk:1.13.13")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
 }
