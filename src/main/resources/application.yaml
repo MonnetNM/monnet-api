@@ -1,6 +1,10 @@
 spring:
   application:
     name: monnet-api
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 10000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -23,3 +27,12 @@ spring:
 monnet:
   ingest:
     api-key: ${MONNET_INGEST_API_KEY:}
+  # JWT auth for the MCP endpoints (/sse, /mcp/message) — see JwtService.
+  # Leave any of these unset only for local development: JwtService then
+  # generates a random value for that process and logs it once.
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: ${JWT_ISSUER:monnet-api}
+    expiration: ${JWT_EXPIRATION:PT1H}
+    client-id: ${JWT_CLIENT_ID:}
+    client-secret: ${JWT_CLIENT_SECRET:}
